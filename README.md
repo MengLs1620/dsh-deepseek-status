@@ -47,7 +47,7 @@ dsh plugin --profile web add @mengls1620/dsh-deepseek-status
 git clone https://github.com/MengLs1620/dsh-deepseek-status.git
 cd dsh-deepseek-status
 npm pack
-dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.9.tgz
+dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.10.tgz
 ```
 
 ## 配置
@@ -60,7 +60,7 @@ dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.9.tgz
 | `pollIntervalMs` | `60000` | 宿主轮询间隔（毫秒，15000–3600000） |
 | `timeoutMs` | `15000` | 单次抓取超时（毫秒，5000–120000） |
 
-设置卡片保存后**无需重启**：换状态页地址/超时立即重新抓取；改轮询间隔会重新挂定时器，通常一个周期内生效。实测 DSH 0.2.2-rc.3：轮询间隔从 120000 改成 20000 并保存后，宿主抓取间隔立即变为 20 秒。
+设置卡片保存后**无需重启**：换状态页地址/超时立即重新抓取；改轮询间隔会重新挂定时器，通常一个周期内生效。该行为在 0.1.9 + DSH 0.2.2-rc.3 上实测；0.3.0-rc.2 上再次复验（通过真实设置表单的保存动作，与点击 Save 同一条 `actions().save()` 路径）：轮询间隔 120000 → 20000 后宿主抓取间隔实测 19.98 秒 / 20.01 秒，随后恢复 120000 与默认状态页，全程未重启。
 
 实现细节（两段式设置、slot key、刷新加锁等）见 [DEVELOPMENT.md](https://github.com/MengLs1620/dsh-deepseek-status/blob/main/DEVELOPMENT.md)。
 
@@ -68,11 +68,12 @@ dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.9.tgz
 
 | 插件版本 | DSH | 说明 |
 |---|---|---|
-| **0.1.9（当前）** | **0.2.x** | 链接跟随 `statusUrl`、刷新串行化、`configForms` 可选、配置变化精准处理、2 MiB 响应上限、CI 闸门加固 |
+| **0.1.10（当前）** | **0.2.x / 0.3.x** | 文档更新：记录 DSH 0.3.0-rc.2 兼容复验（含设置保存回路）；代码与 0.1.9 相同 |
+| 0.1.9 | 0.2.x / 0.3.x | 链接跟随 `statusUrl`、刷新串行化、`configForms` 可选、配置变化精准处理、2 MiB 响应上限、CI 闸门加固 |
 | 0.1.6–0.1.8 | 0.2.x | 维护 fork 的独立发布线（0.1.6 起改为 scoped npm 包名；0.1.8 增加插件图标） |
 | 0.1.2–0.1.5 | 0.1.x / 0.2.x | 旧版本，详见 [CHANGELOG](https://github.com/MengLs1620/dsh-deepseek-status/blob/main/CHANGELOG.md) |
 
-**验证环境**：Windows + DSH **0.2.2-rc.3**（`@deepseek-ai/schemastery` 3.19.0、cordis 4.1.0）；`npm test` **26 项通过**；0.1.9 上实测挂件/面板/设置卡片正常，改配置保存即时生效。0.1.x 未实测（0.1.9 起 `configForms` 为可选，理论上挂件仍可用，但未验证）。
+**验证环境**：Windows + DSH **0.3.0-rc.2**（`@deepseek-ai/schemastery` 3.20.0、cordis 4.2.0）：0.1.9 代码兼容复验通过——宿主行与浏览器半区加载、挂件与两张设置卡片注册均为 active，`Config` 三字段仍按 volatile 投影，`npm test` **26 项通过**；升级指南 v0.2.2-rc.3 → v0.3.0-rc.2 相关条目逐条核对无破坏。界面已由维护者确认；设置保存回路自动复验通过：真实表单保存把轮询间隔 120000 → 20000 并临时把状态页指向本地测试服务，宿主抓取间隔实测 19.98 秒 / 20.01 秒，随后恢复 120000 与默认状态页，全程未重启。0.1.x 未实测（0.1.9 起 `configForms` 为可选，理论上挂件仍可用，但未验证）。
 
 ## 安装后自检
 

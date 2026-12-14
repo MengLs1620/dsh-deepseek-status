@@ -50,7 +50,7 @@ npm run check     # 三个 lib 的 node --check + 全部测试
 npm pack          # 打 tarball；prepack 会先跑 check
 ```
 
-测试依赖 `@deepseek-ai/schemastery`（devDependency，钉精确版本 3.19.0）；未安装时 schema 测试会自动跳过，其余测试照常运行。**不提交 lockfile**（仓库约定，CI 用 `--no-package-lock`）。
+测试依赖 `@deepseek-ai/schemastery`（devDependency，钉精确版本 3.19.0；DSH 0.3.0-rc.2 运行时自带 3.20.0，仍在 peer 范围 `^3.18.1` 内）；未安装时 schema 测试会自动跳过，其余测试照常运行。**不提交 lockfile**（仓库约定，CI 用 `--no-package-lock`）。
 
 ## 发布链路（trusted publishing）
 
@@ -66,5 +66,6 @@ npm trusted publisher 已配置在 npm 包 Settings → Trusted Publisher（GitH
 ## 版本与兼容
 
 - 包名从 0.1.6 起为 `@mengls1620/dsh-deepseek-status`；浏览器模块 id 必须等于 package name（DSH client-modules 硬约束）。
-- 0.1.9 验证环境：Windows + DSH 0.2.2-rc.3（schemastery 3.19.0、cordis 4.1.0）。
+- 0.1.9 代码的兼容复验：Windows + DSH 0.3.0-rc.2（运行时 schemastery 3.20.0、cordis 4.2.0）——宿主行、浏览器半区与配置投影正常，`npm test` 26/26 通过；界面由维护者确认；设置保存回路自动复验通过（120000 → 20000 → 120000，宿主抓取间隔 19.98 秒 / 20.01 秒，无重启）。
+- 0.3.x 验证提示：Web 全路由带登录 Cookie 鉴权（无 Cookie 的 curl 返回 401）；设置保存回路可用临时客户端自检验证——修改已安装插件 `lib/client.js` 触发客户端热重载，用真实表单保存后还原文件与配置（本次 0.3.0-rc.2 即用此法），或由用户点击保存。
 - 发版前如 DSH 有新版，先跑 `test` + 本机安装重启验证（挂件/面板/设置卡 + 改一次配置保存），再发布。

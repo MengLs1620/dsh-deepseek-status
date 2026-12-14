@@ -1,5 +1,12 @@
 # 更新日志（Changelog）
 
+## 0.1.10
+
+- 仅文档与版本号更新：代码与 0.1.9 完全相同，无行为、配置或依赖变化。
+- 兼容复验（Windows + DSH 0.3.0-rc.2，schemastery 3.20.0、cordis 4.2.0）：宿主行 `deepseek-status` 为 active；客户端 `conversation.session.header.utilities` 的 `deepseek-status` 挂件与 `plugins.bundle.config` / `plugins.row.config` 两张设置卡片均为 active；宿主 `Config` 仍把 `statusUrl` / `pollIntervalMs` / `timeoutMs` 投影为 volatile；升级指南 v0.2.2-rc.3 → v0.3.0-rc.2 相关条目逐条核对无破坏；`npm test` 26/26 通过。
+- 说明：DSH 0.3.0 起 Web 服务对所有路由加统一登录 Cookie 鉴权，未带 Cookie 的 `curl` 会得到 401（包括 `/` 与 `/api/health`），这不是插件路由故障。0.3.0-rc.2 上的界面已由维护者确认；设置保存回路通过自动复验：经真实设置表单的保存动作（与点击 Save 同一条 `actions().save()` 路径）把轮询间隔 120000 → 20000，状态页临时指向本地测试服务，宿主抓取间隔实测 19.98 秒 / 20.01 秒，随后恢复 120000 与默认状态页，全程未重启。
+- 文档：README / AGENTS / DEVELOPMENT 的验证环境与兼容表更新到 DSH 0.3.0-rc.2；安装自检与回滚步骤适配 0.3.x 的鉴权说明与版本号。
+
 ## 0.1.9
 
 - 面板上的「打开状态页」链接现在跟随配置的 `statusUrl`，不再写死默认地址：宿主路由返回校验后的 URL，浏览器只渲染 `http(s)` 链接。

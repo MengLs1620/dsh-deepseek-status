@@ -4,7 +4,7 @@
 
 ## 0. 先确认
 
-- 目标 DSH 版本：**0.2.x**（本插件验证到 0.2.2-rc.3；0.1.x 未实测）。
+- 目标 DSH 版本：**0.3.x**（本插件验证到 0.3.0-rc.2；0.2.x 也兼容；0.1.x 未实测）。
 - 确认用户的 DSH profile 目录（桌面端常见 `~/.dsh/profiles/desktop`，Web 端可能是 `web`）。
 - 检查是否装过旧包：`dsh plugin --profile <profile> list`，或看 profile 的 `package.json` 依赖里有没有 **非 scoped** 的 `dsh-deepseek-status`。新旧包不能共存（同路由、同行 id）。
 - 工作区外（profile、安装目录）修改前，先备份 `package.json`、`cordis.patch.yml`，并告知用户回滚方式。
@@ -31,13 +31,15 @@ dsh plugin --profile <profile> remove dsh-deepseek-status
 
 1. **宿主路由**：确认 GUI 端口（从 DSH 运行时信息或 `netstat` 查真实端口，不要猜），然后
    `curl -s http://127.0.0.1:<端口>/deepseek-status/current` 应返回 **200**，JSON 含 `overall`、`components`、`fetchedAt`、`statusUrl`、`error`。
+   **DSH 0.3.0 起 Web 全路由需登录 Cookie**：不带 Cookie 的 `curl` 对 `/`、`/api/health` 和本插件路由都会返回 **401**（不是路由不存在）；可让浏览器保持登录后从界面验证，或带浏览器登录 Cookie 再请求。
 2. **界面**：会话头部出现状态点；点击能展开面板并显示组件数据与更新时间。
 3. **配置**：插件页设置卡片三个字段可保存；把轮询间隔改一次再保存，确认面板「更新于」在下个周期刷新，然后改回原值。
+4. **不想/不能 curl 时**：用 DSH 的运行时检查看宿主 `Config.listConfigs`（该行 `status=schema`、三个字段带 volatile）与客户端 Slots（`conversation.session.header.utilities`、`plugins.bundle.config`、`plugins.row.config` 的 occupant 为 active）。
 
 ## 3. 常见失败与处理
 
 - **插件页显示「运行中」，但挂件/面板/设置卡全部消失**：多为浏览器半区在加载时抛错。
-  先查路由是否为 200：200 → 浏览器半区问题（检查 `lib/client.js` 版本与 `error` 日志）；非 200 → 宿主半区问题。
+  先查路由是否为 200（0.3.x 需带浏览器登录 Cookie，否则 401 是全局鉴权不是路由故障）：200 → 浏览器半区问题（检查 `lib/client.js` 版本与 `error` 日志）；其它 → 先排除 Cookie 再查宿主半区。
 - **升级后行为异常**：确认 profile 里依赖版本与实际安装目录 `package.json` 版本一致（`node_modules/@mengls1620/dsh-deepseek-status/package.json`）。
 - **改了设置不生效**：确认真实保存位置（profile `cordis.patch.yml` 中该行的 `config`），并观察 `fetchedAt` 的推进间隔。
 
@@ -45,7 +47,7 @@ dsh plugin --profile <profile> remove dsh-deepseek-status
 
 ```sh
 dsh plugin --profile <profile> remove @mengls1620/dsh-deepseek-status
-dsh plugin --profile <profile> add @mengls1620/dsh-deepseek-status@0.1.8
+dsh plugin --profile <profile> add @mengls1620/dsh-deepseek-status@0.1.9
 ```
 
 或从备份恢复 profile 的 `package.json`、`cordis.patch.yml` 与插件目录，再完全重启。
