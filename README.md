@@ -47,8 +47,10 @@ dsh plugin --profile web add @mengls1620/dsh-deepseek-status
 git clone https://github.com/MengLs1620/dsh-deepseek-status.git
 cd dsh-deepseek-status
 npm pack
-dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.10.tgz
+dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.2.0.tgz
 ```
+
+> ⚠️ **DSH 版本要求**：0.2.0 起只支持 **DSH 0.4.x**（`engines.dsh` 为 `^0.4.0-rc.1`）；DSH 0.3.x 会拒载本版本，请使用 0.1.10。
 
 ## 配置
 
@@ -68,12 +70,12 @@ dsh plugin --profile web add ./mengls1620-dsh-deepseek-status-0.1.10.tgz
 
 | 插件版本 | DSH | 说明 |
 |---|---|---|
-| **0.1.10（当前）** | **0.2.x / 0.3.x** | 文档更新：记录 DSH 0.3.0-rc.2 兼容复验（含设置保存回路）；代码与 0.1.9 相同 |
-| 0.1.9 | 0.2.x / 0.3.x | 链接跟随 `statusUrl`、刷新串行化、`configForms` 可选、配置变化精准处理、2 MiB 响应上限、CI 闸门加固 |
-| 0.1.6–0.1.8 | 0.2.x | 维护 fork 的独立发布线（0.1.6 起改为 scoped npm 包名；0.1.8 增加插件图标） |
+| **0.2.0（当前）** | **0.4.x** | 适配 DSH 0.4：注入 `std:timer`、改用 `ctx.interval()`；`engines.dsh = ^0.4.0-rc.1`，**不再支持 0.3.x** |
+| 0.1.10 | 0.2.x / 0.3.x | 最后一个兼容 DSH 0.3.x 的版本；代码与 0.1.9 相同，文档更新 |
+| 0.1.6–0.1.9 | 0.2.x / 0.3.x | 维护 fork 的独立发布线（0.1.6 起改为 scoped npm 包名；0.1.8 增加插件图标） |
 | 0.1.2–0.1.5 | 0.1.x / 0.2.x | 旧版本，详见 [CHANGELOG](https://github.com/MengLs1620/dsh-deepseek-status/blob/main/CHANGELOG.md) |
 
-**验证环境**：Windows + DSH **0.3.0-rc.2**（`@deepseek-ai/schemastery` 3.20.0、cordis 4.2.0）：0.1.9 代码兼容复验通过——宿主行与浏览器半区加载、挂件与两张设置卡片注册均为 active，`Config` 三字段仍按 volatile 投影，`npm test` **26 项通过**；升级指南 v0.2.2-rc.3 → v0.3.0-rc.2 相关条目逐条核对无破坏。界面已由维护者确认；设置保存回路自动复验通过：真实表单保存把轮询间隔 120000 → 20000 并临时把状态页指向本地测试服务，宿主抓取间隔实测 19.98 秒 / 20.01 秒，随后恢复 120000 与默认状态页，全程未重启。0.1.x 未实测（0.1.9 起 `configForms` 为可选，理论上挂件仍可用，但未验证）。
+**验证环境**：Windows + DSH **0.4.0-rc.1**（`@deepseek-ai/schemastery` 3.21.0、`@deepseek-ai/cordis` 4.3.0、`@deepseek-ai/cordis-plugin-timer` 1.4.0）：0.2.0 面向 **0.4.x**，`engines.dsh` 为 `^0.4.0-rc.1`（0.3.x 会被 DSH 拒载）。`npm test` **27 项通过**；在真实 Cordis 4.3.0 + timer 1.4.0 的隔离环境中，宿主插件为 active，注册 `/deepseek-status/current` 并成功取到测试状态页。**DSH 0.4.0-rc.1 桌面端实机**：完全重启后宿主行 `include:deepseek-status` 为 active（安装前为 pending）；会话头状态挂件、`plugins.bundle.config` 与 `plugins.row.config` 两张设置卡片均 active；挂件面板显示「所有系统运行正常」、7 个组件的状态与可用率、最近事件与更新时间；插件页显示 0.2.0、组件运行中，设置卡片可见状态页地址 / 轮询间隔 / 抓取超时三个字段；**设置保存回路已自动复验**：经真实设置表单的保存动作（与点击 Save 同一条 `actions().edit()` / `actions().save()` 路径）把轮询间隔 120000 → 20000 并临时把状态页指向本地测试服务，宿主抓取间隔实测 19.98 秒 / 20.02 秒（共 3 次抓取），随后恢复 120000 与默认状态页，全程未重启。历史验证：0.1.9/0.1.10 在 DSH 0.3.0-rc.2 上通过宿主/客户端/设置保存复验；详见 CHANGELOG。
 
 ## 安装后自检
 

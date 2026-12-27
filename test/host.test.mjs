@@ -23,7 +23,7 @@ export async function host(entryConfig, { fail = false, fetch: fetchImpl } = {})
     return () => timers.delete(timer);
   };
   const ctx = {
-    setInterval: interval,
+    interval,
     inject() { throw new Error('the host half must not inject a settings service'); },
     on(event, callback) { handlers.set(event, callback); },
     effect(callback) { const dispose = callback(); if (typeof dispose === 'function') cleanup.push(dispose); return dispose; },
@@ -65,6 +65,7 @@ export async function host(entryConfig, { fail = false, fetch: fetchImpl } = {})
     handlers,
     context,
     fetches,
+    inject: plugin.namespace.inject,
     failFetch() { failFetch = true; },
     async tick() { [...timers][0].callback(); await setImmediate(); },
     async response() {
@@ -86,6 +87,12 @@ test('host half imports without any settings package', async () => {
   assert.equal(plugin.timers.size, 1);
   plugin.dispose();
   assert.equal(plugin.timers.size, 0);
+});
+
+test('the host half injects the DSH 0.4 std:timer service key', async () => {
+  const plugin = await host({});
+  assert.deepEqual([...plugin.inject].sort(), ['std:timer', 'webServer']);
+  plugin.dispose();
 });
 
 test('the row config sets one poller delay', async () => {

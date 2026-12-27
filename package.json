@@ -1,6 +1,6 @@
 {
   "name": "@mengls1620/dsh-deepseek-status",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "description": "DeepSeek Harness plugin: live DeepSeek official service status (status.deepseek.com) in the Web UI session header — overall status, component statuses, incidents, and uptime. Fork of dsh-deepseek-status, maintained by MengLs1620 since 0.1.4 (independent npm package since 0.1.6).",
   "keywords": [
     "deepseek-harness",
@@ -43,7 +43,8 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18",
+    "dsh": "^0.4.0-rc.1"
   },
   "scripts": {
     "test": "node --experimental-vm-modules --test",

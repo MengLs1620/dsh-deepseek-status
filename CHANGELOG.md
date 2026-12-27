@@ -1,5 +1,14 @@
 # 更新日志（Changelog）
 
+## 0.2.0
+
+- **破坏性变更：只支持 DSH 0.4.x**。DSH 0.4.0-alpha.2 把 timer 服务键从 `timer` 改为 `std:timer`；宿主注入改为 `["webServer", "std:timer"]`，定时器从已弃用的 `ctx.setInterval()` 改为 `ctx.interval()`。0.3.x 不再激活，`engines.dsh` 声明为 `^0.4.0-rc.1`，DSH 0.3.x 会拒载。
+- 测试：宿主测试桩改用 `ctx.interval`；新增断言宿主注入 `std:timer`；`npm test` 27/27 通过。
+- 验证环境：Windows + DSH 0.4.0-rc.1（`@deepseek-ai/schemastery` 3.21.0、`@deepseek-ai/cordis` 4.3.0、`@deepseek-ai/cordis-plugin-timer` 1.4.0）。在真实 Cordis 4.3.0 + timer 1.4.0 的隔离环境中，宿主插件为 active、注册 `/deepseek-status/current` 并成功取到测试状态页。
+- DSH 0.4.0-rc.1 桌面端实机验收（完全重启后）：宿主行 `include:deepseek-status` 由 pending 变为 **active**；会话头 `deepseek-status` 挂件与 `plugins.bundle.config` / `plugins.row.config` 两张设置卡片均 active。界面实测：会话头挂件显示「正常」，点开面板显示「所有系统运行正常」、7 个组件的状态与可用率、进行中/最近事件与更新时间；插件页显示版本 0.2.0、组件 `deepseek-status` 运行中，设置卡片可见状态页地址 / 轮询间隔（120000）/ 抓取超时（15000）三个字段。
+- 设置保存回路自动复验（DSH 0.4.0-rc.1 桌面端；经真实设置表单的 `actions().edit()` / `actions().save()`，与点击 Save 同一条路径）：轮询间隔 120000 → 20000，状态页临时指向本地测试服务；保存后配置立即生效，宿主抓取测试状态页 3 次，间隔实测 **19975 ms / 20016 ms**；随后自动恢复 `https://status.deepseek.com/` 与 120000 / 15000，全程未重启；`cordis.patch.yml` 与测试前 SHA-256 一致，插件 `lib/client.js` 恢复后哈希一致（临时自检已删除）。
+- 0.1.10 是最后一个兼容 DSH 0.3.x 的版本；0.3.x 用户请留在 0.1.10。
+
 ## 0.1.10
 
 - 仅文档与版本号更新：代码与 0.1.9 完全相同，无行为、配置或依赖变化。
